@@ -1,0 +1,30 @@
+name: CI - API Biblioteca
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm ci
+        working-directory: api-testing-playwright
+      - run: npm run build
+        working-directory: api-testing-playwright
+      - run: npm start &
+        working-directory: api-testing-playwright
+      - run: npx wait-on http://localhost:3000/docs
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
